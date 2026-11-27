@@ -454,8 +454,7 @@ d
 
 # Smart assignment fails when multiple time columns are set
 d[1,c("isoyear","isoyearweek") := .(2021,"2021-01")]
-#> Warning in `[.csfmt_rts_data_v2`(d, 1, `:=`(c("isoyear", "isoyearweek"), :
-#> Multiple time variables specified. Smart-assignment disabled.
+#> Warning: Multiple time variables specified. Smart-assignment disabled.
 d
 #>    granularity_time granularity_geo country_iso3 location_code border    age
 #>              <char>          <char>       <char>        <char>  <int> <char>

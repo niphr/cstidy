@@ -186,7 +186,7 @@ set_csfmt_rts_data_v2 <- function(
   heal = TRUE
 ) {
   if (!is.data.table(x)) {
-    stop("x must be data.table. Run setDT('x').")
+    stop("x must be data.table. Run setDT('x').", call. = FALSE)
   }
 
   fmt <- formats$csfmt_rts_data_v2$unified
@@ -264,8 +264,8 @@ summary.csfmt_rts_data_v2 <- function(object, ...) {
           #"isoweek",
           #"isoyearweek",
           "season"
-        ) |
-        stringr::str_detect(var, "_tag$") |
+        ) ||
+        stringr::str_detect(var, "_tag$") ||
         stringr::str_detect(var, "_status$")
     ) {
       details <- object[, .(n = .N), keyby = .(get(var))] |>
@@ -331,4 +331,5 @@ summary.csfmt_rts_data_v2 <- function(object, ...) {
     )
   }
   cat("\n")
+  return(invisible(NULL))
 }

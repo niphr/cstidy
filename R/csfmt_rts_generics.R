@@ -137,7 +137,7 @@ validate <- function(x) {
       status_i$errors <- paste0(status_i$errors, "\n- Variable doesn't exist")
     } else {
       # check for NAs allowed
-      if (fmt_i$NA_allowed == FALSE & sum(is.na(x[[i]])) > 0) {
+      if (fmt_i$NA_allowed == FALSE && sum(is.na(x[[i]])) > 0) {
         status_i$errors <- paste0(
           status_i$errors,
           "\n- NA exists (not allowed)"
@@ -153,7 +153,7 @@ validate <- function(x) {
   }
 
   setattr(x, "status", status)
-  setattr(x, "hash", new_hash)
+  return(setattr(x, "hash", new_hash))
 }
 
 assert_classes <- function(x, ...) {
@@ -238,7 +238,7 @@ generate_test_data <- function(fmt = "csfmt_rts_data_v2") {
     d3[, age := "000_005"]
     d3[, sex := "total"]
 
-    d <- rbind(d1, d2, d3, fill = T)
+    d <- rbind(d1, d2, d3, fill = TRUE)
   }
   return(d)
 }

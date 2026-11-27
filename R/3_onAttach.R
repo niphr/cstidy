@@ -3,7 +3,7 @@
   version <- tryCatch(
     utils::packageDescription("cstidy", fields = "Version"),
     warning = function(w) {
-      1
+      return(1)
     }
   )
 
@@ -16,5 +16,5 @@
 }
 
 dummy_function <- function() {
-  cstime::isoyearweek_to_isoweek_c("2021-01")
+  return(cstime::isoyearweek_to_isoweek_c("2021-01"))
 }

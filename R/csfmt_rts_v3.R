@@ -39,7 +39,7 @@ heal.csfmt_rts_data_v3 <- function(x, ...) {
   # v3 is WEEKLY-ONLY: one heal path, isoyearweek -> derived time columns.
   # (Daily/monthly/etc. data stays on csfmt_rts_data_v2; coexistence by design.)
   if (!"isoyearweek" %in% names(x)) {
-    stop("csfmt_rts_data_v3 requires an isoyearweek column")
+    stop("csfmt_rts_data_v3 requires an isoyearweek column", call. = FALSE)
   }
 
   idx <- which(!is.na(x$isoyearweek))
@@ -75,13 +75,13 @@ heal.csfmt_rts_data_v3 <- function(x, ...) {
   }
 
   data.table::shouldPrint(x)
-  invisible(x)
+  return(invisible(x))
 }
 
 #' @method assert_classes csfmt_rts_data_v3
 #' @export
 assert_classes.csfmt_rts_data_v3 <- function(x, ...) {
-  assert_classes.csfmt_rts_data_v2(x, ...)
+  return(assert_classes.csfmt_rts_data_v2(x, ...))
 }
 
 #' @method create_unified_columns csfmt_rts_data_v3
@@ -94,7 +94,7 @@ create_unified_columns.csfmt_rts_data_v3 <- function(x, ...) {
   data.table::setcolorder(x, names(fmt))
   heal.csfmt_rts_data_v3(x)
   data.table::shouldPrint(x)
-  invisible(x)
+  return(invisible(x))
 }
 
 #' Convert a data.table to csfmt_rts_data_v3 (clean csfmt; explicit healing)
@@ -143,7 +143,7 @@ set_csfmt_rts_data_v3 <- function(
   heal = TRUE
 ) {
   if (!data.table::is.data.table(x)) {
-    stop("x must be data.table. Run setDT(x).")
+    stop("x must be data.table. Run setDT(x).", call. = FALSE)
   }
   data.table::setattr(x, "format_unified", formats$csfmt_rts_data_v3$unified)
   data.table::setattr(x, "class", unique(c("csfmt_rts_data_v3", class(x))))
@@ -153,7 +153,7 @@ set_csfmt_rts_data_v3 <- function(
   if (heal) {
     heal.csfmt_rts_data_v3(x)
   }
-  invisible(x)
+  return(invisible(x))
 }
 
 #' @rdname set_csfmt_rts_data_v3
@@ -162,7 +162,7 @@ set_csfmt_rts_data_v3 <- function(
 csfmt_rts_data_v3 <- function(x, create_unified_columns = TRUE, heal = TRUE) {
   y <- data.table::copy(x)
   set_csfmt_rts_data_v3(y, create_unified_columns, heal)
-  y
+  return(y)
 }
 
 #' @method unique_time_series csfmt_rts_data_v3
@@ -204,5 +204,5 @@ unique_time_series.csfmt_rts_data_v3 <- function(
     x[retval, on = ids, time_series_id := time_series_id]
     data.table::shouldPrint(x)
   }
-  retval
+  return(retval)
 }

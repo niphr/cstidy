@@ -1,3 +1,18 @@
+# Version 2026.11.27
+
+## Development
+
+- The package passes the lint gate of the shared CI workflow. It needs no
+  allowlist and no `# nolint` comment.
+- `stop()` and `warning()` use `call. = FALSE`, so a message no longer shows
+  the call that raised it.
+- Five functions exceeded the cyclomatic complexity limit of 15. Internal
+  helpers now hold part of their code. The old and new code gave identical
+  results on 69 inputs outside the test suite.
+- Every function ends in an explicit `return()`. `TRUE` and `FALSE` replace
+  `T` and `F`, and scalar conditions use `&&` and `||`.
+
+
 # Version 2026.8.21
 
 - The package drops `magrittr`. Every `%>%` is now the base pipe `|>`, and

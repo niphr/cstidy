@@ -188,7 +188,7 @@ formats$csfmt_rts_data_v1$unified$date <- list(
 #     # if this is the first time the function is run, then it just acts
 #     # as the brain, and determines how many times the function needs to be called
 #     for (i in unique(breaks)) {
-#       print(x[, names(breaks)[breaks == i], with = F], recursive = TRUE)
+#       print(x[, names(breaks)[breaks == i], with = FALSE], recursive = TRUE)
 #       cat("\n")
 #     }
 #     return(invisible(x))
@@ -358,7 +358,10 @@ heal_time_csfmt_rts_data_v1 <- function(x, cols, granularity_time = "date") {
   # smart-assignment
   # try to find which part uses :=
   first_call <- lapply(orig_call, function(x) {
-    if (length(x) > 1) deparse(x[[1]])
+    if (length(x) > 1) {
+      return(deparse(x[[1]]))
+    }
+    return(NULL)
   })
   i <- as.numeric(which(first_call == ":="))
   if (length(i) == 0) {
@@ -375,158 +378,26 @@ heal_time_csfmt_rts_data_v1 <- function(x, cols, granularity_time = "date") {
     return(invisible(y))
   } else if (length(i) == 1) {
     # smart-assignment for time ----
-    # identify_data_structure if a time variable is mentioned
-    lhs <- unlist(lapply(orig_call[[i]][[2]], function(x) {
-      deparse(x)
-    }))
-    time_vars <- c("isoyear", "isoyearweek", "date")
-    time_vars_with_quotes <- c(time_vars, paste0("\"", time_vars, "\""))
-    time_var_modified_index <- which(lhs %in% time_vars_with_quotes)
-
-    if (length(time_var_modified_index) > 1) {
-      warning("Multiple time variables specified. Smart-assignment disabled.")
-    } else if (length(time_var_modified_index) == 1) {
-      modified_time <- TRUE
-      # one date thing is modified
-      # find out which type
-      time_var_modified <- stringr::str_replace_all(
-        lhs[time_var_modified_index],
-        "\"",
-        ""
+    res <- smart_assign_time(
+      orig_call,
+      i,
+      names(x),
+      heal_time_name = "heal_time_csfmt_rts_data_v1",
+      time_examples = list(
+        isoyear = 2020,
+        isoyearweek = "2020-01",
+        date = as.Date("2020-01-01")
       )
-
-      if (length(lhs) == 1) {
-        # only one thing on the left
-        # need to turn this call into a "multiple assignment" call
-        modified_call[[i]][[2]] <- substitute(
-          c(x, "x_modified_timevar_97531"),
-          list(x = deparse(orig_call[[i]][[2]]))
-        )
-        modified_call[[i]][[3]] <- substitute(
-          .(x, y),
-          list(x = orig_call[[i]][[3]], y = time_var_modified)
-        )
-      } else {
-        # multiple things on the left
-        # just need to add x_modified_timevar_97531 to the right most of the multiple assignments
-        modified_call[[i]][[2]][[length(lhs) + 1]] <- "x_modified_timevar_97531"
-        modified_call[[i]][[3]][[length(lhs) + 1]] <- time_var_modified
-      }
-
-      if (time_var_modified == "isoyear") {
-        healing_options <- names(heal_time_csfmt_rts_data_v1(
-          2020,
-          names(x),
-          granularity_time = "isoyear"
-        ))
-        healing_function <- glue::glue(
-          'cstidy::heal_time_csfmt_rts_data_v1(isoyear, c("{paste0(healing_options, collapse="\\",\\"")}"), granularity_time=\"isoyear\")'
-        )
-      } else if (time_var_modified == "isoyearweek") {
-        healing_options <- names(heal_time_csfmt_rts_data_v1(
-          "2020-01",
-          names(x),
-          granularity_time = "isoyearweek"
-        ))
-        healing_function <- glue::glue(
-          'cstidy::heal_time_csfmt_rts_data_v1(isoyearweek, c("{paste0(healing_options, collapse="\\",\\"")}"), granularity_time=\"isoyearweek\")'
-        )
-      } else if (time_var_modified == "date") {
-        healing_options <- names(heal_time_csfmt_rts_data_v1(
-          as.Date("2020-01-01"),
-          names(x),
-          granularity_time = "date"
-        ))
-        healing_function <- glue::glue(
-          'cstidy::heal_time_csfmt_rts_data_v1(date, c("{paste0(healing_options, collapse="\\",\\"")}"), granularity_time=\"date\")'
-        )
-      } else {
-        healing_options <- NULL
-        healing_function <- NULL
-      }
-
-      if (!is.null(healing_options)) {
-        healing_calls[[length(healing_calls) + 1]] <- glue::glue(
-          '{orig_call[[2]]}[!is.na(x_modified_timevar_97531),
-          c("{paste0(healing_options, collapse="\\",\\"")}")
-          :=
-          {healing_function}
-          ]'
-        )
-      }
-
-      healing_calls[[length(healing_calls) + 1]] <- glue::glue(
-        "{orig_call[[2]]}[, x_modified_timevar_97531 := NULL]"
-      )
-    }
+    )
+    modified_call <- res$modified_call
+    healing_calls <- c(healing_calls, res$healing_calls)
 
     # smart-assignment for geo ----
     # our smart-assignment code always starts off with orig_call = modified_code
     orig_call <- modified_call
-    # identify_data_structure if a geo variable is mentioned
-    lhs <- unlist(lapply(orig_call[[i]][[2]], function(x) {
-      deparse(x)
-    }))
-    geo_vars <- c("granularity_geo", "location_code", "country_iso3")
-    geo_vars_with_quotes <- c(geo_vars, paste0("\"", geo_vars, "\""))
-    geo_var_modified_index <- which(lhs %in% geo_vars_with_quotes)
-
-    if (length(geo_var_modified_index) > 1) {
-      warning("Multiple geo variables specified. Smart-assignment disabled.")
-    } else if (length(geo_var_modified_index) == 1) {
-      modified_geo <- TRUE
-      # one date thing is modified
-      # find out which type
-      geo_var_modified <- stringr::str_replace_all(
-        lhs[geo_var_modified_index],
-        "\"",
-        ""
-      )
-
-      if (length(lhs) == 1) {
-        # only one thing on the left
-        # need to turn this call into a "multiple assignment" call
-        modified_call[[i]][[2]] <- substitute(
-          c(x, "x_modified_geovar_97531"),
-          list(x = deparse(orig_call[[i]][[2]]))
-        )
-        modified_call[[i]][[3]] <- substitute(
-          .(x, y),
-          list(x = orig_call[[i]][[3]], y = geo_var_modified)
-        )
-      } else {
-        # multiple things on the left
-        # just need to add x_modified_geovar_97531 to the right most of the multiple assignments
-        modified_call[[i]][[2]][[length(lhs) + 1]] <- "x_modified_geovar_97531"
-        modified_call[[i]][[3]][[length(lhs) + 1]] <- geo_var_modified
-      }
-
-      if (geo_var_modified == "location_code") {
-        healing_options <- list(
-          "granularity_geo" = "csdata::location_code_to_granularity_geo(location_code)",
-          "country_iso3" = "csdata::location_code_to_iso3(location_code)"
-        )
-      } else {
-        healing_options <- NULL
-      }
-
-      if (!is.null(healing_options)) {
-        healing_options <- healing_options[names(healing_options) %in% names(x)]
-        if (length(healing_options) > 0) {
-          healing_calls[[length(healing_calls) + 1]] <- glue::glue(
-            '{orig_call[[2]]}[!is.na(x_modified_geovar_97531),
-            c("{paste0(names(healing_options), collapse="\\",\\"")}")
-            :=
-            .({paste0(healing_options, collapse=",")})
-            ]'
-          )
-        }
-      }
-
-      healing_calls[[length(healing_calls) + 1]] <- glue::glue(
-        "{orig_call[[2]]}[, x_modified_geovar_97531 := NULL]"
-      )
-    }
+    res <- smart_assign_geo(orig_call, i, names(x))
+    modified_call <- res$modified_call
+    healing_calls <- c(healing_calls, res$healing_calls)
     # print(orig_call)
     # print(modified_call)
     # print(healing_calls)
@@ -667,41 +538,7 @@ heal.csfmt_rts_data_v1 <- function(x, ...) {
     )
   )
 
-  for (type in c("geo", "time")) {
-    if (type == "geo") {
-      imputing_vars <- imputing_vars_geo
-    } else if (type == "time") {
-      imputing_vars <- imputing_vars_time
-    } else {
-      stop("")
-    }
-
-    for (i in seq_along(imputing_vars)) {
-      imputed_from <- names(imputing_vars)[i]
-      to_be_imputed <- imputing_vars[[i]]
-      to_be_imputed <- to_be_imputed[to_be_imputed %in% names(x)]
-
-      if (type == "geo") {
-        extra_restriction <- ''
-      } else if (type == "time") {
-        time_var_as_granularity_time <- imputed_from
-        extra_restriction <- glue::glue(
-          'granularity_time==\"{time_var_as_granularity_time}" &'
-        )
-      } else {
-        stop("")
-      }
-
-      if (imputed_from %in% names(x) & length(to_be_imputed) > 0) {
-        txt <- glue::glue(
-          '
-          x[{extra_restriction} !is.na({imputed_from}) & (is.na({paste0(to_be_imputed, collapse=")|is.na(")})), {imputed_from} := {imputed_from}]
-          '
-        )
-        eval(parse(text = txt))
-      }
-    }
-  }
+  x <- heal_impute_from(x, imputing_vars_geo, imputing_vars_time)
 
   # allows us to print
   data.table::shouldPrint(x)
@@ -732,7 +569,7 @@ assert_classes.csfmt_rts_data_v1 <- function(x, ...) {
   fmt <- attr(x, "format_unified")
   classes_real <- lapply(x, class)
   classes_wanted <- lapply(fmt, function(x) {
-    x$class
+    return(x$class)
   })
   # just take the ones that are intersected
   classes_wanted <- classes_wanted[
@@ -881,7 +718,7 @@ set_csfmt_rts_data_v1 <- function(
   heal = TRUE
 ) {
   if (!is.data.table(x)) {
-    stop("x must be data.table. Run setDT('x').")
+    stop("x must be data.table. Run setDT('x').", call. = FALSE)
   }
 
   fmt <- formats$csfmt_rts_data_v1$unified
@@ -959,8 +796,8 @@ summary.csfmt_rts_data_v1 <- function(object, ...) {
           #"isoweek",
           #"isoyearweek",
           "season"
-        ) |
-        stringr::str_detect(var, "_tag$") |
+        ) ||
+        stringr::str_detect(var, "_tag$") ||
         stringr::str_detect(var, "_status$")
     ) {
       details <- object[, .(n = .N), keyby = .(get(var))] |>
@@ -1026,6 +863,7 @@ summary.csfmt_rts_data_v1 <- function(object, ...) {
     )
   }
   cat("\n")
+  return(invisible(NULL))
 }
 
 
@@ -1069,7 +907,7 @@ plot.csfmt_rts_data_structure_hash_v1 <- function(x, y, ...) {
   q <- q + scale_y_discrete(NULL)
   q <- q + theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
   q <- q + theme(legend.position = "bottom", legend.direction = "horizontal")
-  q
+  return(q)
 }
 
 #' @section Deprecated:
@@ -1099,7 +937,7 @@ unique_time_series.csfmt_rts_data_v1 <- function(
     )
   )
   ids <- ids[ids %in% names(x)]
-  retval <- x[, ids, with = F] |>
+  retval <- x[, ids, with = FALSE] |>
     unique() |>
     remove_class_csfmt_rts_data()
   data.table::shouldPrint(retval)
@@ -1109,7 +947,7 @@ unique_time_series.csfmt_rts_data_v1 <- function(
     return(retval)
   }
 
-  retval[, time_series_id := 1:.N]
+  retval[, time_series_id := seq_len(.N)]
   if (set_time_series_id) {
     x[retval, on = ids, time_series_id := time_series_id]
     data.table::shouldPrint(x)
@@ -1131,8 +969,11 @@ expand_time_to.csfmt_rts_data_v1 <- function(
   max_date = NULL,
   ...
 ) {
-  if (is.null(max_isoyear) & is.null(max_isoyearweek) & is.null(max_date)) {
-    stop("At least one of max_isoyear, max_isoyearweek, max_date must be used")
+  if (is.null(max_isoyear) && is.null(max_isoyearweek) && is.null(max_date)) {
+    stop(
+      "At least one of max_isoyear, max_isoyearweek, max_date must be used",
+      call. = FALSE
+    )
   }
   d1 <- d2 <- d3 <- NULL
   if (!is.null(max_isoyear)) {
@@ -1150,7 +991,7 @@ expand_time_to.csfmt_rts_data_v1 <- function(
   if (!is.null(max_date)) {
     d3 <- expand_time_to_max_date.csfmt_rts_data_v1(x, max_date = max_date)
   }
-  retval <- rbindlist(list(d1, d2, d3), fill = T)
+  retval <- rbindlist(list(d1, d2, d3), fill = TRUE)
 
   # allows us to print
   data.table::shouldPrint(retval)
@@ -1183,7 +1024,7 @@ expand_time_to_max_isoyear.csfmt_rts_data_v1 <- function(
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
   max_vals <- d[,
-    .(max_isoyear = max(isoyear, na.rm = T)),
+    .(max_isoyear = max(isoyear, na.rm = TRUE)),
     by = .(time_series_id)
   ]
   ids[max_vals, on = "time_series_id", max_current_isoyear := max_isoyear]
@@ -1201,7 +1042,7 @@ expand_time_to_max_isoyear.csfmt_rts_data_v1 <- function(
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v1(x)
   setorder(x, time_series_id, date)
 
@@ -1246,7 +1087,7 @@ expand_time_to_max_isoyearweek.csfmt_rts_data_v1 <- function(
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
   max_vals <- d[,
-    .(max_isoyearweek = max(isoyearweek, na.rm = T)),
+    .(max_isoyearweek = max(isoyearweek, na.rm = TRUE)),
     by = .(time_series_id)
   ]
   ids[
@@ -1277,7 +1118,7 @@ expand_time_to_max_isoyearweek.csfmt_rts_data_v1 <- function(
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v1(x)
   setorder(x, time_series_id, date)
 
@@ -1316,7 +1157,7 @@ expand_time_to_max_date.csfmt_rts_data_v1 <- function(x, max_date = NULL, ...) {
   }
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
-  max_vals <- d[, .(max_date = max(date, na.rm = T)), by = .(time_series_id)]
+  max_vals <- d[, .(max_date = max(date, na.rm = TRUE)), by = .(time_series_id)]
   ids[max_vals, on = "time_series_id", max_current_date := max_date]
   ids[, max_date := max_date]
 
@@ -1336,7 +1177,7 @@ expand_time_to_max_date.csfmt_rts_data_v1 <- function(x, max_date = NULL, ...) {
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v1(x)
   setorder(x, time_series_id, date)
 

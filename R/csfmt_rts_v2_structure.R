@@ -61,31 +61,7 @@ identify_data_structure_internal <- function(summarized, col) {
     value.var = "category"
   )
 
-  equality <- diag(ncol(skeleton_wide) - 3)
-  colnames(equality) <- names(skeleton_wide)[4:ncol(skeleton_wide)]
-  rownames(equality) <- names(skeleton_wide)[4:ncol(skeleton_wide)]
-  for (i in 4:ncol(skeleton_wide)) {
-    for (j in 4:ncol(skeleton_wide)) {
-      if (sum(skeleton_wide[[i]] != skeleton_wide[[j]]) == 0) {
-        equality[i - 3, j - 3] <- 1
-      }
-    }
-  }
-  while (nrow(equality) > 0) {
-    if (sum(equality[1, ]) > 1) {
-      names_to_sum <- colnames(equality)[equality[1, ] == 1]
-      end_name <- paste0(names_to_sum, collapse = ",")
-      skeleton_wide[, (end_name) := get(names_to_sum[1])]
-      for (i in names_to_sum) {
-        # delete the data in the skeleton
-        skeleton_wide[, (i) := NULL]
-        # delete the data in the equality matrix
-        equality <- equality[-which(rownames(equality) == i), , drop = FALSE]
-      }
-    } else {
-      equality <- equality[-1, , drop = FALSE]
-    }
-  }
+  skeleton_wide <- merge_equal_age_columns(skeleton_wide)
 
   skeleton <- melt.data.table(
     skeleton_wide,
@@ -102,17 +78,7 @@ identify_data_structure_internal <- function(summarized, col) {
   )
 
   # delete columns that are just structurally_missing and furthest to the right
-  for (i in rev(names(skeleton_wide))) {
-    if (i == "municip") {
-      break()
-    } else if (
-      sum(skeleton_wide[[i]] != "structurally_missing", na.rm = T) == 0
-    ) {
-      skeleton_wide[, (i) := NULL]
-    } else {
-      break()
-    }
-  }
+  skeleton_wide <- drop_trailing_missing_geo_columns(skeleton_wide)
 
   skeleton_long <- melt.data.table(
     skeleton_wide,
@@ -129,6 +95,68 @@ identify_data_structure_internal <- function(summarized, col) {
   )
 
   return(invisible(skeleton_long))
+}
+
+# The equality matrix of the age columns of `skeleton_wide`: 1 where two age
+# columns hold identical categories, and 0 elsewhere.
+age_column_equality <- function(skeleton_wide) {
+  equality <- diag(ncol(skeleton_wide) - 3)
+  colnames(equality) <- names(skeleton_wide)[4:ncol(skeleton_wide)]
+  rownames(equality) <- names(skeleton_wide)[4:ncol(skeleton_wide)]
+  for (i in 4:ncol(skeleton_wide)) {
+    for (j in 4:ncol(skeleton_wide)) {
+      if (sum(skeleton_wide[[i]] != skeleton_wide[[j]]) == 0) {
+        equality[i - 3, j - 3] <- 1
+      }
+    }
+  }
+
+  return(equality)
+}
+
+# Merges the age columns of `skeleton_wide` that hold identical categories.
+#
+# Columns 4 and up are the age groups. A merged column takes the names of its
+# age groups joined by ",", and the original columns are deleted.
+merge_equal_age_columns <- function(skeleton_wide) {
+  equality <- age_column_equality(skeleton_wide)
+  while (nrow(equality) > 0) {
+    if (sum(equality[1, ]) > 1) {
+      names_to_sum <- colnames(equality)[equality[1, ] == 1]
+      end_name <- paste0(names_to_sum, collapse = ",")
+      skeleton_wide[, (end_name) := get(names_to_sum[1])]
+      for (i in names_to_sum) {
+        # delete the data in the skeleton
+        skeleton_wide[, (i) := NULL]
+        # delete the data in the equality matrix
+        equality <- equality[-which(rownames(equality) == i), , drop = FALSE]
+      }
+    } else {
+      equality <- equality[-1, , drop = FALSE]
+    }
+  }
+
+  return(skeleton_wide)
+}
+
+# Deletes the geo columns of `skeleton_wide` that are only
+# "structurally_missing", from the right-most column leftwards.
+#
+# It stops at the first column with other categories, or at "municip".
+drop_trailing_missing_geo_columns <- function(skeleton_wide) {
+  for (i in rev(names(skeleton_wide))) {
+    if (i == "municip") {
+      break()
+    } else if (
+      sum(skeleton_wide[[i]] != "structurally_missing", na.rm = TRUE) == 0
+    ) {
+      skeleton_wide[, (i) := NULL]
+    } else {
+      break()
+    }
+  }
+
+  return(skeleton_wide)
 }
 
 #' @section Deprecated:
@@ -164,10 +192,10 @@ identify_data_structure.csfmt_rts_data_v2 <- function(x, col, ...) {
     )
   ]
 
-  identify_data_structure_internal(
+  return(identify_data_structure_internal(
     summarized,
     var
-  )
+  ))
 }
 
 #' @rdname identify_data_structure
@@ -204,10 +232,10 @@ identify_data_structure.csfmt_rts_data_v2 <- function(x, col, ...) {
     dplyr::collect() |>
     as.data.table()
 
-  identify_data_structure_internal(
+  return(identify_data_structure_internal(
     summarized,
     col
-  )
+  ))
 }
 
 #' @section Deprecated:
@@ -250,5 +278,5 @@ plot.csfmt_rts_data_structure_hash_v2 <- function(x, y, ...) {
   q <- q + scale_y_discrete(NULL)
   q <- q + theme(axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5))
   q <- q + theme(legend.position = "bottom", legend.direction = "horizontal")
-  q
+  return(q)
 }

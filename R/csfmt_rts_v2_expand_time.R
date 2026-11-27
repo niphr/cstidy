@@ -32,7 +32,7 @@ unique_time_series.csfmt_rts_data_v2 <- function(
     )
   )
   ids <- ids[ids %in% names(x)]
-  retval <- x[, ids, with = F] |>
+  retval <- x[, ids, with = FALSE] |>
     unique() |>
     remove_class_csfmt_rts_data()
   data.table::shouldPrint(retval)
@@ -42,7 +42,7 @@ unique_time_series.csfmt_rts_data_v2 <- function(
     return(retval)
   }
 
-  retval[, time_series_id := 1:.N]
+  retval[, time_series_id := seq_len(.N)]
   if (set_time_series_id) {
     x[retval, on = ids, time_series_id := time_series_id]
     data.table::shouldPrint(x)
@@ -64,8 +64,11 @@ expand_time_to.csfmt_rts_data_v2 <- function(
   max_date = NULL,
   ...
 ) {
-  if (is.null(max_isoyear) & is.null(max_isoyearweek) & is.null(max_date)) {
-    stop("At least one of max_isoyear, max_isoyearweek, max_date must be used")
+  if (is.null(max_isoyear) && is.null(max_isoyearweek) && is.null(max_date)) {
+    stop(
+      "At least one of max_isoyear, max_isoyearweek, max_date must be used",
+      call. = FALSE
+    )
   }
   d1 <- d2 <- d3 <- NULL
   if (!is.null(max_isoyear)) {
@@ -83,7 +86,7 @@ expand_time_to.csfmt_rts_data_v2 <- function(
   if (!is.null(max_date)) {
     d3 <- expand_time_to_max_date.csfmt_rts_data_v2(x, max_date = max_date)
   }
-  retval <- rbindlist(list(d1, d2, d3), fill = T)
+  retval <- rbindlist(list(d1, d2, d3), fill = TRUE)
 
   # allows us to print
   data.table::shouldPrint(retval)
@@ -116,7 +119,7 @@ expand_time_to_max_isoyear.csfmt_rts_data_v2 <- function(
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
   max_vals <- d[,
-    .(max_isoyear = max(isoyear, na.rm = T)),
+    .(max_isoyear = max(isoyear, na.rm = TRUE)),
     by = .(time_series_id)
   ]
   ids[max_vals, on = "time_series_id", max_current_isoyear := max_isoyear]
@@ -134,7 +137,7 @@ expand_time_to_max_isoyear.csfmt_rts_data_v2 <- function(
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v2(x)
   setorder(x, time_series_id, date)
 
@@ -180,7 +183,7 @@ expand_time_to_max_isoyearweek.csfmt_rts_data_v2 <- function(
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
   max_vals <- d[,
-    .(max_isoyearweek = max(isoyearweek, na.rm = T)),
+    .(max_isoyearweek = max(isoyearweek, na.rm = TRUE)),
     by = .(time_series_id)
   ]
   ids[
@@ -211,7 +214,7 @@ expand_time_to_max_isoyearweek.csfmt_rts_data_v2 <- function(
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v2(x)
   setorder(x, time_series_id, date)
 
@@ -250,7 +253,7 @@ expand_time_to_max_date.csfmt_rts_data_v2 <- function(x, max_date = NULL, ...) {
   }
   ids <- unique_time_series(d, set_time_series_id = TRUE)
 
-  max_vals <- d[, .(max_date = max(date, na.rm = T)), by = .(time_series_id)]
+  max_vals <- d[, .(max_date = max(date, na.rm = TRUE)), by = .(time_series_id)]
   ids[max_vals, on = "time_series_id", max_current_date := max_date]
   ids[, max_date := max_date]
 
@@ -270,7 +273,7 @@ expand_time_to_max_date.csfmt_rts_data_v2 <- function(x, max_date = NULL, ...) {
 
   retval <- rbindlist(retval)
 
-  x <- rbindlist(list(d, retval), fill = T)
+  x <- rbindlist(list(d, retval), fill = TRUE)
   cstidy::set_csfmt_rts_data_v2(x)
   setorder(x, time_series_id, date)
 

@@ -77,13 +77,13 @@ d <- rbind(
   data.frame(
     granularity_time = "isoyear (numeric)",
     class = "character",
-    fn = "cstime::isoyear_n",
+    fn = "cstime::date_to_isoyear_c",
     example = "2021"
   ),
   data.frame(
     granularity_time = "isoyearweek",
     class = "character",
-    fn = "cstime::isoyearweek_c",
+    fn = "cstime::date_to_isoyearweek_c",
     example = "\"2021-01\""
   ),
   data.frame(

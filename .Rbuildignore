@@ -1,7 +1,6 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 Makefile
-CONTRIBUTING.md
 _pkgdown.yml
 cran-comments.md
 license.md

@@ -1033,7 +1033,7 @@ expand_time_to_max_isoyear.csfmt_rts_data_v1 <- function(
   retval <- vector("list", length = nrow(ids))
   for (i in seq_along(retval)) {
     if (ids$max_current_isoyear[i] >= ids$max_isoyear[i]) {
-      break()
+      next
     }
     new_isoyears <- c((ids$max_current_isoyear[i] + 1):ids$max_isoyear[i])
     retval[[i]] <- copy(ids[rep(i, length(new_isoyears))])
@@ -1100,7 +1100,7 @@ expand_time_to_max_isoyearweek.csfmt_rts_data_v1 <- function(
   retval <- vector("list", length = nrow(ids))
   for (i in seq_along(retval)) {
     if (ids$max_current_isoyearweek[i] >= ids$max_isoyearweek[i]) {
-      break()
+      next
     }
     index_min <- which(
       cstime::dates_by_isoyearweek$isoyearweek == ids$max_current_isoyearweek[i]
@@ -1164,7 +1164,7 @@ expand_time_to_max_date.csfmt_rts_data_v1 <- function(x, max_date = NULL, ...) {
   retval <- vector("list", length = nrow(ids))
   for (i in seq_along(retval)) {
     if (ids$max_current_date[i] >= ids$max_date[i]) {
-      break()
+      next
     }
     new_dates <- seq.Date(
       as.Date(ids$max_current_date[i]) + 1,
@@ -1196,21 +1196,3 @@ expand_time_to_max_date.csfmt_rts_data_v1 <- function(x, max_date = NULL, ...) {
 
   return(x)
 }
-
-# #' Epicurve
-# #' @param x Dataset
-# #' @param ... X
-# #' @examples
-# #' csstyle::plot_epicurve(cstidy::nor_covid19_cases_by_time_location_csfmt_rts_v1[location_code == "county03"], type = "single", var_y = "covid19_cases_testdate_n")
-# #' @importFrom csstyle plot_epicurve
-# #' @method plot_epicurve csfmt_rts_data_v1
-# #' @export
-# plot_epicurve.csfmt_rts_data_v1 <- function(
-#   x,
-#   ...
-#   ) {
-#
-#   print("HELLO")
-#
-# }
-#

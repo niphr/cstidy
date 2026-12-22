@@ -146,13 +146,13 @@ merge_equal_age_columns <- function(skeleton_wide) {
 drop_trailing_missing_geo_columns <- function(skeleton_wide) {
   for (i in rev(names(skeleton_wide))) {
     if (i == "municip") {
-      break()
+      break
     } else if (
       sum(skeleton_wide[[i]] != "structurally_missing", na.rm = TRUE) == 0
     ) {
       skeleton_wide[, (i) := NULL]
     } else {
-      break()
+      break
     }
   }
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2026.12.22
+
+- The README shows how to install cstidy, a short example and a table of
+  the functions.
+- The table of time columns in
+  [`vignette("csfmt_rts_data_v2")`](https://niphr.github.io/cstidy/articles/csfmt_rts_data_v2.md)
+  names functions that exist in cstime.
+
 ## Version 2026.11.27
 
 ### Development

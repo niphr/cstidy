@@ -1,5 +1,13 @@
 # Changelog
 
+## Version 2026.12.23
+
+- Bug fix:
+  [`expand_time_to()`](https://niphr.github.io/cstidy/reference/expand_time_to.md)
+  for `csfmt_rts_data_v1` and `csfmt_rts_data_v2` expands every time
+  series. It stopped at the first series that already reached the end,
+  and left each later series as it was, without a message.
+
 ## Version 2026.12.22
 
 - The README shows how to install cstidy, a short example and a table of

@@ -18,12 +18,12 @@ Source:
 [`DESCRIPTION`](https://github.com/niphr/cstidy/blob/main/DESCRIPTION)
 
 White RA (2026). *cstidy: Helpful Functions for Cleaning Surveillance
-Data*. R package version 2026.12.22, <https://niphr.github.io/cstidy/>.
+Data*. R package version 2026.12.23, <https://niphr.github.io/cstidy/>.
 
     @Manual{,
       title = {cstidy: Helpful Functions for Cleaning Surveillance Data},
       author = {Richard Aubrey White},
       year = {2026},
-      note = {R package version 2026.12.22},
+      note = {R package version 2026.12.23},
       url = {https://niphr.github.io/cstidy/},
     }

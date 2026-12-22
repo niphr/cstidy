@@ -174,10 +174,6 @@ identify_data_structure.csfmt_rts_data_v2 <- function(x, col, ...) {
   age <- NULL
   sex <- NULL
   var <- NULL
-  # col <-
-  # Take in the data table
-  # data <- data$cases
-  # data <- data$vax
 
   summarized <- x[,
     .(
@@ -208,10 +204,6 @@ identify_data_structure.csfmt_rts_data_v2 <- function(x, col, ...) {
   n <- NULL
   num_total <- NULL
   num_na <- NULL
-  # col <-
-  # Take in the data table
-  # data <- data$cases
-  # data <- data$vax
 
   summarized <- x |>
     dplyr::rename(col = !!col) |>
@@ -249,10 +241,6 @@ plot.csfmt_rts_data_structure_hash_v2 <- function(x, y, ...) {
   category <- NULL
   age <- NULL
   sex <- NULL
-
-  # x <- generate_test_data() |>
-  #   set_csfmt_rts_data_v2() |>
-  #   identify_data_structure("deaths_n")
 
   pd <- copy(x)
   pd[,

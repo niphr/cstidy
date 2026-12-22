@@ -135,16 +135,6 @@ heal_time_csfmt_rts_data_v2 <- function(x, cols, granularity_time = "date") {
   # original call
   modified_call <- orig_call <- sys.calls()[[sys.nframe() - 1]]
   healing_calls <- list()
-  # print(orig_call)
-
-  # variable_in_sys_call <- orig_call[[2]]
-  # if(!variable_in_sys_call %in% ls(parent.frame(1:2))){
-  #   stop(glue::glue("{variable_in_sys_call} is not in parent.frame(1:2)"))
-  # }
-  # if(!is.data.table(get(variable_in_sys_call, envir = parent.frame(1:2)))){
-  #   stop(glue::glue("{variable_in_sys_call} is not data.table"))
-  #   x$.internal.selfref
-  # }
 
   # smart-assignment
   # try to find which part uses :=
@@ -190,9 +180,6 @@ heal_time_csfmt_rts_data_v2 <- function(x, cols, granularity_time = "date") {
     res <- smart_assign_geo(orig_call, i, names(x))
     modified_call <- res$modified_call
     healing_calls <- c(healing_calls, res$healing_calls)
-    # print(orig_call)
-    # print(modified_call)
-    # print(healing_calls)
 
     remove_class_csfmt_rts_data(x)
     on.exit(set_csfmt_rts_data_v2(

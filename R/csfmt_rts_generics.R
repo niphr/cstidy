@@ -119,7 +119,7 @@ validate <- function(x) {
 
   # data hasnt changed since last validation
   if (identical(new_hash, old_hash)) {
-    # return(invisible())
+    # nothing to do
   }
   status <- attr(x, "status")
   if (is.null(status)) {
